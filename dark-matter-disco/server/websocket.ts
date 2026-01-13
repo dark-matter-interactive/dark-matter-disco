@@ -1,10 +1,19 @@
 // const io = require('socket.io')(http);
+import { User } from "database-postgres/model-types";
+import { PartiesHash, Party, SocketIdsHash } from "database-postgres/websocket-interfaces/Socket.js";
+import { createServer } from "http";
+import { Server } from "socket.io";
 
-
-module.exports = function initializeSocket(io){
+const triggerWebSocketConnection = function initializeSocket(){
     //hash for usernames to socket ids
-    const socketIds = {};
-    
+    const socketIds: SocketIdsHash<string> = {};
+    const httpServer = createServer();
+    const io = new Server(httpServer, {
+        cors: {
+            origin: "*", // Allow all origins for development, specify specific origins in production
+            methods: ["GET", "POST"]
+        }
+    });
     
     /**
      * parties
@@ -12,7 +21,7 @@ module.exports = function initializeSocket(io){
      * for users who have joined respective part
      * partyName property is set by the first person to send the invite
      *  */ 
-    const parties = {};
+    const parties: PartiesHash<Party> = {};
     
     
     io.on('connection', (socket) => {
@@ -20,14 +29,14 @@ module.exports = function initializeSocket(io){
     
         // connect usernames and socket ids
         socket.emit('user', 'who you is?')
-        socket.on('user', (username) => {
+        socket.on('user', (username: string) => {
             socketIds[username] = socket.id;
             // send everyone who's online on new connection
             io.emit('who online', Object.keys(socketIds))
         })
     
         //change username
-        socket.on('change user', (oldName, newName) => {
+        socket.on('change user', (oldName: string, newName: string) => {
             delete socketIds[oldName];
             socketIds[newName] = socket.id;
         });

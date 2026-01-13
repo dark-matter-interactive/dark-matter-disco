@@ -1,8 +1,9 @@
-const axios = require('axios');
+import axios from 'axios';
 const youtube_api_key = process.env.YOUTUBE_API_KEY || require('../../config').youtube_api_key;
 
+// TODO: Determine whether to setup new youtube api key or coneect via spotify 
 // Make call to YouTube API to search for videos based on user input from Audio component
-const youTubeSearch = (query) => {
+const youTubeSearch = (query: string) => {
     return axios.get('https://www.googleapis.com/youtube/v3/search/', {
         params: {
             key: youtube_api_key,
@@ -17,6 +18,6 @@ const youTubeSearch = (query) => {
     }).catch(err => console.error(err));
 }
 
-module.exports = {
+export {
     youTubeSearch,
 }
